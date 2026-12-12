@@ -1,4 +1,5 @@
 class BSTNode:
+    """A price-keyed binary search tree node with a cached subtree weight."""
     def __init__(self,key, value):
         """Creates a node in a tree"""
         self.key = key
@@ -76,6 +77,7 @@ class BSTNode:
             else:
                 self.value.append(value)
             return self
+        old_weight = self.weight
         if key < self.key:
             if self.left_child is None:
                 self.left_child = BSTNode(key, value)
@@ -86,7 +88,10 @@ class BSTNode:
                 self.right_child = BSTNode(key, value)
             else:
                 self.right_child = self.right_child.put(key, value)
-        self._update_weight()        
+        self._update_weight()
+        # Adding products to an existing price does not insert a new node.
+        if self.weight == old_weight:
+            return self
         left_w = self._weight(self.left_child)
         right_w = self._weight(self.right_child)
         if left_w >= 4 * max(right_w, 1):
@@ -107,6 +112,13 @@ class BSTNode:
             else:
                 node = node.right_child
         return best
+
+    def _min_node(self):
+        """Return the leftmost node in this subtree."""
+        node = self
+        while node.left_child is not None:
+            node = node.left_child
+        return node
 
     def remove(self, key):
         """removes a value from a tree"""

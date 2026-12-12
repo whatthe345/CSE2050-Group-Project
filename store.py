@@ -5,8 +5,11 @@ from order_queue import OrderQueue
 from stack import Stack
 from algorithms import bubble_sort, selection_sort, binary_search,insertion_sort, recursive_total_price, fewest_coins, merge_sort, quick_sort, quick_select
 from hash_mapping import HashMapping
+from bst import BSTNode
+from priority_queue import HeapPriorityQueue
 
-class Store: 
+class Store:
+    """Manage the marketplace catalog, customers, and order processing."""
     
     def __init__(self):
         """Initializes a store with empty product and customer records and order logs"""
@@ -17,6 +20,9 @@ class Store:
         self.processed = Stack()
         self.order_counter = 0
         self.hashmapping = HashMapping()
+        self.price_bst = None
+        self.priority_queue = HeapPriorityQueue()
+        self._priority_order_ids = set()
 
     def add_product(self, product: Product):
         """Adds a product to product inventroy if product id doesn't exist and adds it to the hash mapping"""
@@ -27,7 +33,26 @@ class Store:
 
         self.products.append(product)
         self.hashmapping.put(product.get_id(),product)
+        price = product.get_price()
+        if self.price_bst is None:
+            self.price_bst = BSTNode(price, [product])
+        else:
+            self.price_bst = self.price_bst.put(price, [product])
         return True
+
+    def find_product_at_or_below_price(self, price):
+        """Return the first product at the greatest stored price at or below price."""
+        if self.price_bst is None:
+            return None
+        node = self.price_bst.floor(price)
+        return node.value[0] if node is not None else None
+
+    def find_product_at_or_above_price(self, price):
+        """Return the first product at the smallest stored price at or above price."""
+        if self.price_bst is None:
+            return None
+        node = self.price_bst.ceil(price)
+        return node.value[0] if node is not None else None
 
     def find_product(self, product_id: str):
         """Returns the product with this ID using the hash mapping, or None if not found"""
@@ -63,6 +88,7 @@ class Store:
                 return order
         return None
     def get_orders(self):
+        """Return a copy of the list of orders."""
         return list(self.orders)
     def checkout(self, customer_id: str):
         """Creates an Order from the customer's cart, adds it to the
@@ -97,6 +123,39 @@ class Store:
         order.set_status("PROCESSING")
         self.processed.push(order)
         return order
+    def add_priority_order(self, order_id, priority):
+        """Move a waiting order to the priority queue, preserving normal FIFO order."""
+        if type(priority) is not int or priority not in (1, 2, 3):
+            return False
+        order = self.find_order(order_id)
+        if order is None or order.get_status() != "PENDING" or order_id in self._priority_order_ids:
+            return False
+
+        # Cycle through the FIFO once, removing only the selected order.
+        # All other orders are re-enqueued in their original order.
+        found = False
+        for _ in range(self.order_queue.size()):
+            waiting = self.order_queue.dequeue()
+            if waiting is order:
+                found = True
+            else:
+                self.order_queue.enqueue(waiting)
+        if not found:
+            return False
+        self.priority_queue.insert(order, priority)
+        self._priority_order_ids.add(order_id)
+        return True
+
+    def process_priority_order(self):
+        """Process the earliest waiting order with the highest priority."""
+        if self.priority_queue.is_empty():
+            return None
+        order = self.priority_queue.remove_min()
+        self._priority_order_ids.discard(order.get_id())
+        order.set_status("PROCESSING")
+        self.processed.push(order)
+        return order
+
     def get_order_history(self):
         """Returns a list of all processed orders"""
  
@@ -132,6 +191,7 @@ class Store:
 
         return self.products[index]
     def calculate_change (self,coins: list[int], amount: int):
+        """Return the minimum number of coins needed for an amount."""
         return fewest_coins(coins,amount)
 
     def merge_sort_products(self):

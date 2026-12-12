@@ -2,6 +2,7 @@ from product import Product
 from cart import ShoppingCart
 
 class Customer: 
+    """A registered customer and their shopping cart."""
     def __init__(self,customer_id: str, customer_name: str):
         """Intializes a new customer with a unique ID, a name , and cart"""
         self.customer_id = customer_id

@@ -2,6 +2,7 @@
 
 class Product: 
 
+    """A catalog product with an ID, name, and price."""
     def __init__(self, product_id, name, price): 
         """Initializes a new proudct with an ID, name, and price"""
         self.product_id = product_id

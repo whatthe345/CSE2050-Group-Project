@@ -3,6 +3,8 @@ import unittest
 from bst import BSTNode
 from priority_queue import HeapPriorityQueue
 from product import Product
+from customer import Customer
+from store import Store
 
 
 def build_tree(keys):
@@ -208,6 +210,95 @@ class TestHeapPriorityQueue(unittest.TestCase):
         q.insert("over", 1)
         self.assertEqual(q.remove_min(), "over")
         self.assertEqual(q.remove_min(), "std")
+
+
+class TestStoreMilestone5(unittest.TestCase):
+    """Test price queries and rush-order processing through the Store API."""
+
+    def setUp(self):
+        self.store = Store()
+        self.mouse = Product("P200", "Mouse", 25)
+        self.keyboard = Product("P100", "Keyboard", 50)
+        self.headphones = Product("P300", "Headphones", 80)
+
+    def add_products(self):
+        """Populate the catalog with three different prices."""
+        for product in (self.keyboard, self.mouse, self.headphones):
+            self.assertTrue(self.store.add_product(product))
+
+    def checkout_order(self, customer_id):
+        """Create a waiting order through checkout."""
+        customer = Customer(customer_id, customer_id)
+        self.assertTrue(self.store.add_customer(customer))
+        customer.get_cart().add_product(self.mouse)
+        return self.store.checkout(customer_id)
+
+    def test_empty_price_tree(self):
+        self.assertIsNone(self.store.find_product_at_or_below_price(50))
+        self.assertIsNone(self.store.find_product_at_or_above_price(50))
+
+    def test_price_queries_and_boundaries(self):
+        self.add_products()
+        self.assertIs(self.store.find_product_at_or_below_price(60), self.keyboard)
+        self.assertIs(self.store.find_product_at_or_above_price(60), self.headphones)
+        self.assertIs(self.store.find_product_at_or_below_price(50), self.keyboard)
+        self.assertIs(self.store.find_product_at_or_above_price(50), self.keyboard)
+        self.assertIsNone(self.store.find_product_at_or_below_price(10))
+        self.assertIs(self.store.find_product_at_or_above_price(10), self.mouse)
+        self.assertIs(self.store.find_product_at_or_below_price(100), self.headphones)
+        self.assertIsNone(self.store.find_product_at_or_above_price(100))
+
+    def test_duplicate_prices_and_m4_lookup(self):
+        self.add_products()
+        second = Product("P400", "Second keyboard", 50)
+        self.assertTrue(self.store.add_product(second))
+        self.assertFalse(self.store.add_product(Product("P100", "Duplicate ID", 1)))
+        self.store.merge_sort_products()
+        self.assertIs(self.store.find_product("P400"), second)
+        self.assertIs(self.store.find_product_at_or_below_price(50), self.keyboard)
+        self.assertIs(self.store.find_product_at_or_above_price(50), self.keyboard)
+        self.assertIsNone(self.store.find_product_at_or_below_price(1))
+
+    def test_priority_processing_and_insertion_order(self):
+        self.add_products()
+        a, b, c, d = [self.checkout_order(f"C{i}") for i in range(4)]
+        for order, priority in ((a, 3), (d, 1), (c, 2), (b, 1)):
+            self.assertTrue(self.store.add_priority_order(order.get_id(), priority))
+        self.assertIsNone(self.store.process_next_order())
+        for order in (d, b, c, a):
+            self.assertIs(self.store.process_priority_order(), order)
+            self.assertEqual(order.get_status(), "PROCESSING")
+        self.assertIsNone(self.store.process_priority_order())
+        self.assertIsNone(self.store.process_next_order())
+        self.assertEqual(self.store.get_order_history(), [a, c, b, d])
+
+    def test_normal_orders_keep_fifo_and_rush_is_not_repeated(self):
+        self.add_products()
+        a, b, c, d = [self.checkout_order(f"C{i}") for i in range(4)]
+        self.assertTrue(self.store.add_priority_order(b.get_id(), 2))
+        self.assertTrue(self.store.add_priority_order(d.get_id(), 1))
+        self.assertIs(self.store.process_next_order(), a)
+        self.assertIs(self.store.process_priority_order(), d)
+        self.assertIs(self.store.process_next_order(), c)
+        self.assertIsNone(self.store.process_next_order())
+        self.assertIs(self.store.process_priority_order(), b)
+        self.assertIsNone(self.store.process_next_order())
+        self.assertIsNone(self.store.process_priority_order())
+
+    def test_invalid_and_duplicate_priority_requests(self):
+        self.add_products()
+        order = self.checkout_order("C1")
+        self.assertFalse(self.store.add_priority_order("missing", 1))
+        for priority in (0, 4, -1, "1", 1.5, True):
+            self.assertFalse(self.store.add_priority_order(order.get_id(), priority))
+        self.assertTrue(self.store.add_priority_order(order.get_id(), 2))
+        self.assertFalse(self.store.add_priority_order(order.get_id(), 1))
+        self.assertIs(self.store.process_priority_order(), order)
+        self.assertFalse(self.store.add_priority_order(order.get_id(), 1))
+        self.assertIsNone(self.store.process_priority_order())
+        normal = self.checkout_order("C2")
+        self.assertIs(self.store.process_next_order(), normal)
+        self.assertFalse(self.store.add_priority_order(normal.get_id(), 1))
 
 
 if __name__ == "__main__":

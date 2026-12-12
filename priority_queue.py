@@ -1,4 +1,5 @@
 class PriorityEntry:
+    """An item with a priority and insertion sequence for stable ordering."""
     def __init__(self, item, priority):
         """Stores an item and its priority. The queue sets .sequence so that
         equal-priority entries are ordered by insertion."""
@@ -11,6 +12,7 @@ class PriorityEntry:
 
 
 class HeapPriorityQueue:
+    """A list-backed min-heap with FIFO tie breaking."""
     VALID_PRIORITIES = (1, 2, 3)  # 1 = Overnight, 2 = Expedited, 3 = Standard
 
     def __init__(self):
@@ -20,7 +22,7 @@ class HeapPriorityQueue:
 
     def insert(self, item, priority):
         """Adds item with priority 1, 2, or 3 and restores heap order (upheap)."""
-        if priority not in self.VALID_PRIORITIES:
+        if type(priority) is not int or priority not in self.VALID_PRIORITIES:
             raise ValueError("Priority must be 1, 2, or 3")
         entry = PriorityEntry(item, priority)
         entry.sequence = self._counter
@@ -45,9 +47,11 @@ class HeapPriorityQueue:
         return entry.item
 
     def __len__(self):
+        """Return the number of entries in the queue."""
         return len(self._heap)
 
     def is_empty(self):
+        """Return whether the queue has no entries."""
         return len(self._heap) == 0
 
     # ---------- heap helpers ----------

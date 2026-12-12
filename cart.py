@@ -1,6 +1,7 @@
 from product import Product 
 
 class ShoppingCart:
+    """A collection of products selected by a customer."""
     def __init__(self):
         """Intializes a new empty shoppingcart"""
         self.items = []

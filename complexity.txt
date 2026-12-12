@@ -1,45 +1,3 @@
-LinkedList.add_first: O(1)
-Creates a node and updates the head reference without looping.
-
-LinkedList.add_last: O(1)
-Uses the tail reference to add a node without traversing the list.
-
-LinkedList.remove_first: O(1)
-Removes the first node by updating the head reference.
-
-Stack.push: O(1)
-Calls LinkedList.add_first, which takes constant time.
-
-Stack.pop: O(1)
-Calls LinkedList.remove_first, which takes constant time.
-
-OrderQueue.enqueue: O(1)
-Calls LinkedList.add_last, which takes constant time.
-
-OrderQueue.dequeue: O(1)
-Calls LinkedList.remove_first, which takes constant time.
-
-
-bubble_sort: O(n^2)
-selection_sort: O(n^2)
-binary_search: O(log n)
-Store.bubble_sort_products: O(n^2)
-Store.selection_sort_products: O(n^2)
-Store.binary_search_product: O(log n)
-
-
-merge_sort (worst case): O(n log n)
-quick_sort (average case): O(n log n)
-quick_sort (worst case): O(n^2)
-quick_select (average case): O(n)
-quick_select (worst case): O(n^2)
-HashMapping.put (average case): O(1)
-HashMapping.get (average case): O(1)
-HashMapping.get (worst case): O(n)
-HashMapping.rehash: O(n)
-Store.find_product (worst case): O(n)
-
-
 BSTNode.get: O(n)
 BSTNode.put: O(n)
 BSTNode.floor: O(n)
@@ -50,3 +8,9 @@ BSTNode.rotate_right: O(1)
 HeapPriorityQueue.insert: O(log n)
 HeapPriorityQueue.find_min: O(1)
 HeapPriorityQueue.remove_min: O(log n)
+
+BST n = number of distinct price nodes; in the worst case the height can be O(n).
+Rotations update a fixed number of links and cached weights.
+Heap n = number of entries. The heap insertion bound is O(log n) for upheap;
+Python list growth is amortized O(1), but a single resizing append can cost O(n).
+The BST insertion bound assumes one product is inserted at a time.

@@ -1,5 +1,7 @@
 class HashMapping:
+    """A hash table with separate chaining and resizing."""
     def __init__(self,size=2) :
+        """Initialize an empty hash table with the given bucket count."""
         self.size = size
         self.hash_table = [[] for _ in range(size)]
         self.count = 0  # number of stored entries
