@@ -31,15 +31,15 @@ class HeapPriorityQueue:
         self._upheap(len(self._heap) - 1)
 
     def find_min(self):
-        """Returns the highest-priority item without removing it."""
+        """Returns the highest-priority item without removing it, or None if empty."""
         if not self._heap:
-            raise IndexError("find_min from an empty priority queue")
+            return None
         return self._heap[0].item
 
     def remove_min(self):
-        """Removes and returns the highest-priority (earliest on ties) item."""
+        """Removes the highest-priority item (earliest on ties), or returns None if empty."""
         if not self._heap:
-            raise IndexError("remove_min from an empty priority queue")
+            return None
         self._swap(0, len(self._heap) - 1)
         entry = self._heap.pop()
         if self._heap:

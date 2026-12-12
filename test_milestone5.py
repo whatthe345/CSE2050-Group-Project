@@ -84,6 +84,23 @@ class TestBST(unittest.TestCase):
         with self.assertRaises(KeyError):
             root.get(50)
 
+    def test_remove_sequence_preserves_keys_and_weights(self):
+        def verify(node):
+            if node is None:
+                return 0
+            size = 1 + verify(node.left_child) + verify(node.right_child)
+            self.assertEqual(node.weight, size)
+            return size
+
+        root = build_tree([50, 30, 70, 20, 40, 60, 80])
+        remaining = {20, 30, 40, 50, 60, 70, 80}
+        for key in (20, 30, 50, 60, 70, 80, 40):
+            root = root.remove(key)
+            remaining.remove(key)
+            self.assertEqual(in_order_keys(root), sorted(remaining))
+            self.assertEqual(verify(root), len(remaining))
+        self.assertIsNone(root)
+
     def test_remove_missing_key_raises_key_error(self):
         root = build_tree([50, 30, 70])
         with self.assertRaises(KeyError):
@@ -128,6 +145,16 @@ class TestRotations(unittest.TestCase):
         self.assertIs(parent.right_child, new_sub_root)
         self.assertEqual(in_order_keys(parent), [5, 10, 20, 30])
 
+    def test_empty_side_triggers_rotation(self):
+        root = build_tree([10, 20])
+        self.assertEqual(root.key, 20)
+        self.assertEqual(root.weight, 2)
+        self.assertEqual(root.left_child.weight, 1)
+        root = build_tree([20, 10])
+        self.assertEqual(root.key, 10)
+        self.assertEqual(root.weight, 2)
+        self.assertEqual(root.right_child.weight, 1)
+
     def test_insertion_triggers_left_rotation(self):
         # Ascending inserts make the right side too heavy, so put() rotates left.
         root = build_tree([1, 2, 3, 4, 5])
@@ -147,12 +174,11 @@ class TestHeapPriorityQueue(unittest.TestCase):
         self.assertTrue(q.is_empty())
         self.assertEqual(len(q), 0)
 
-    def test_empty_queue_find_and_remove_raise(self):
+    def test_empty_queue_find_and_remove_return_none(self):
         q = HeapPriorityQueue()
-        with self.assertRaises(IndexError):
-            q.find_min()
-        with self.assertRaises(IndexError):
-            q.remove_min()
+        self.assertIsNone(q.find_min())
+        self.assertIsNone(q.remove_min())
+        self.assertTrue(q.is_empty())
 
     def test_insert_find_min_remove_min(self):
         q = HeapPriorityQueue()

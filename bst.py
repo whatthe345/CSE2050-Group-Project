@@ -94,9 +94,9 @@ class BSTNode:
             return self
         left_w = self._weight(self.left_child)
         right_w = self._weight(self.right_child)
-        if left_w >= 4 * max(right_w, 1):
+        if left_w and left_w >= 4 * right_w:
             return self.rotate_right(None)
-        if right_w >= 4 * max(left_w, 1):
+        if right_w and right_w >= 4 * left_w:
             return self.rotate_left(None)
         return self
     def ceil(self, key):
