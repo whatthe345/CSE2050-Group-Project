@@ -101,6 +101,17 @@ class TestBST(unittest.TestCase):
             self.assertEqual(verify(root), len(remaining))
         self.assertIsNone(root)
 
+    def test_remove_two_children_preserves_expected_links(self):
+        root = build_tree([50, 30, 70, 20, 40])
+        root = root.remove(20)
+        root = root.remove(30)
+        self.assertEqual(root.left.key, 40)
+        root = root.remove(50)
+        self.assertEqual(root.key, 40)
+        self.assertEqual(root.right.key, 70)
+        self.assertIsNone(root.left)
+        self.assertEqual(root.weight, 2)
+
     def test_remove_missing_key_raises_key_error(self):
         root = build_tree([50, 30, 70])
         with self.assertRaises(KeyError):
@@ -146,14 +157,22 @@ class TestRotations(unittest.TestCase):
         self.assertEqual(in_order_keys(parent), [5, 10, 20, 30])
 
     def test_empty_side_triggers_rotation(self):
-        root = build_tree([10, 20])
-        self.assertEqual(root.key, 20)
-        self.assertEqual(root.weight, 2)
-        self.assertEqual(root.left_child.weight, 1)
-        root = build_tree([20, 10])
+        root = build_tree([10, 20, 30])
         self.assertEqual(root.key, 10)
-        self.assertEqual(root.weight, 2)
-        self.assertEqual(root.right_child.weight, 1)
+        root = root.put(40, [])
+        self.assertEqual(root.key, 20)
+        self.assertEqual(root.left.key, 10)
+        self.assertEqual(root.right.key, 30)
+        self.assertEqual(root.right.right.key, 40)
+        self.assertEqual(root.weight, 4)
+        root = build_tree([40, 30, 20])
+        self.assertEqual(root.key, 40)
+        root = root.put(10, [])
+        self.assertEqual(root.key, 30)
+        self.assertEqual(root.left.key, 20)
+        self.assertEqual(root.right.key, 40)
+        self.assertEqual(root.left.left.key, 10)
+        self.assertEqual(root.weight, 4)
 
     def test_insertion_triggers_left_rotation(self):
         # Ascending inserts make the right side too heavy, so put() rotates left.

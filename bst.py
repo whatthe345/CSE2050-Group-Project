@@ -115,9 +115,10 @@ class BSTNode:
             return self
         left_w = self._weight(self.left_child)
         right_w = self._weight(self.right_child)
-        if left_w >= 4 * max(right_w, 1):
+        # A minimum of four nodes prevents trivial two-node rotations.
+        if self.weight >= 4 and left_w >= 4 * right_w:
             return self.rotate_right(None)
-        if right_w >= 4 * max(left_w, 1):
+        if self.weight >= 4 and right_w >= 4 * left_w:
             return self.rotate_left(None)
         return self
     def ceil(self, key):
@@ -134,11 +135,11 @@ class BSTNode:
                 node = node.right_child
         return best
 
-    def _min_node(self):
-        """Return the leftmost node in this subtree."""
+    def _max_node(self):
+        """Return the rightmost node in this subtree."""
         node = self
-        while node.left_child is not None:
-            node = node.left_child
+        while node.right_child is not None:
+            node = node.right_child
         return node
 
     def remove(self, key):
@@ -156,11 +157,11 @@ class BSTNode:
                 return self.right_child
             if self.right_child is None:     # only left child
                 return self.left_child
-            # Two children: replace with in-order successor
-            successor = self.right_child._min_node()
-            self.key = successor.key
-            self.value = successor.value
-            self.right_child = self.right_child.remove(successor.key)
+            # Two children: replace with the in-order predecessor.
+            predecessor = self.left_child._max_node()
+            self.key = predecessor.key
+            self.value = predecessor.value
+            self.left_child = self.left_child.remove(predecessor.key)
 
         self._update_weight()
         return self
