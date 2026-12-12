@@ -7,6 +7,24 @@ class BSTNode:
         self.left_child = None
         self.right_child = None
         self.weight = 1  
+
+    @property
+    def left(self):
+        """Return the left child."""
+        return self.left_child
+
+    @left.setter
+    def left(self, node):
+        self.left_child = node
+
+    @property
+    def right(self):
+        """Return the right child."""
+        return self.right_child
+
+    @right.setter
+    def right(self, node):
+        self.right_child = node
     def get(self,key):
         """Gets a node given a key"""
         node = self
