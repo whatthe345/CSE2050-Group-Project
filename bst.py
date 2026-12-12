@@ -15,6 +15,7 @@ class BSTNode:
 
     @left.setter
     def left(self, node):
+        """Set the left child."""
         self.left_child = node
 
     @property
@@ -24,7 +25,9 @@ class BSTNode:
 
     @right.setter
     def right(self, node):
+        """Set the right child."""
         self.right_child = node
+
     def get(self,key):
         """Gets a node given a key"""
         node = self
@@ -112,9 +115,9 @@ class BSTNode:
             return self
         left_w = self._weight(self.left_child)
         right_w = self._weight(self.right_child)
-        if left_w and left_w >= 4 * right_w:
+        if left_w >= 4 * max(right_w, 1):
             return self.rotate_right(None)
-        if right_w and right_w >= 4 * left_w:
+        if right_w >= 4 * max(left_w, 1):
             return self.rotate_left(None)
         return self
     def ceil(self, key):
